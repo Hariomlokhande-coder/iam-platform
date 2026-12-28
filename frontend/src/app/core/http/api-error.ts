@@ -81,8 +81,18 @@ function fallbackMessage(status: number): string {
 /** Turns a parsed error into the sentence shown to the user. */
 export function errorText(error: ParsedError): string {
   if (error.retryAfterSeconds) {
-    return `${error.message} Try again in ${error.retryAfterSeconds}s.`;
+    const sentence = /[.!?]$/.test(error.message) ? error.message : `${error.message}.`;
+    return `${sentence} Try again in ${waitText(error.retryAfterSeconds)}.`;
   }
   const fields = error.fieldErrors ? Object.values(error.fieldErrors) : [];
   return fields.length ? `${error.message} ${fields.join(' ')}` : error.message;
+}
+
+/** "42 seconds" for short waits, whole minutes (rounded up) for anything longer. */
+function waitText(seconds: number): string {
+  if (seconds < 60) {
+    return seconds === 1 ? '1 second' : `${seconds} seconds`;
+  }
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }

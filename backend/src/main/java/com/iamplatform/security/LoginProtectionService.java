@@ -10,6 +10,7 @@ import com.iamplatform.exception.ErrorCode;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -53,13 +54,25 @@ public class LoginProtectionService {
     }
 
     /**
-     * Refuses the attempt while a lock is in force. The message never states how long
-     * is left, which would otherwise tell an attacker exactly when to resume.
+     * Refuses the attempt while a lock is in force, and says how long is left.
+     *
+     * <p>Hiding the remaining time would not slow an attacker down: this check runs
+     * before the password is looked at, so probing a locked address costs nothing and
+     * never extends the lock. The rate limiter already sends Retry-After for the same
+     * reason. A genuine user, on the other hand, needs to know when to come back.
      */
     public void assertNotLocked(String normalizedEmail) {
-        if (execute(() -> Boolean.TRUE.equals(redis.hasKey(LOCK_KEY + key(normalizedEmail))))) {
+        Long secondsLeft = execute(() -> redis.getExpire(LOCK_KEY + key(normalizedEmail), TimeUnit.SECONDS));
+        // -2 means no lock key; null only happens inside a pipeline, never here.
+        if (secondsLeft == null || secondsLeft == -2) {
+            return;
+        }
+        if (secondsLeft < 0) {
+            // A lock without an expiry should not exist; refuse without promising a time.
             throw new ApiException(ErrorCode.ACCOUNT_LOCKED, ErrorCode.ACCOUNT_LOCKED.defaultMessage());
         }
+        throw new ApiException(ErrorCode.ACCOUNT_LOCKED, ErrorCode.ACCOUNT_LOCKED.defaultMessage(),
+                Map.of("retryAfterSeconds", Math.max(1, secondsLeft)));
     }
 
     /** Tells the caller whether a CAPTCHA should be demanded before the next try. */
