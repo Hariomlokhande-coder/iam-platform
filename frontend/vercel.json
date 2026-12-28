@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install --legacy-peer-deps",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/frontend/browser",
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/auth/:path*" },
+    { "source": "/oauth2/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/oauth2/:path*" },
+    { "source": "/users/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/users/:path*" },
+    { "source": "/roles/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/roles/:path*" },
+    { "source": "/clients/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/clients/:path*" },
+    { "source": "/sessions/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/sessions/:path*" },
+    { "source": "/audit/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/audit/:path*" },
+    { "source": "/.well-known/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/.well-known/:path*" },
+    { "source": "/actuator/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/actuator/:path*" },
+    { "source": "/v3/api-docs/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/v3/api-docs/:path*" },
+    { "source": "/swagger-ui/:path*", "destination": "https://YOUR-RENDER-APP.onrender.com/swagger-ui/:path*" },
+    { "source": "/swagger-ui.html", "destination": "https://YOUR-RENDER-APP.onrender.com/swagger-ui.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
