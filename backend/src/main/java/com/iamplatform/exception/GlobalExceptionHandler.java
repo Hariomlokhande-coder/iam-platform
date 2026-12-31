@@ -4,12 +4,15 @@ import com.iamplatform.common.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -83,6 +86,33 @@ public class GlobalExceptionHandler {
                 request,
                 Map.of()
         );
+    }
+
+    /**
+     * A wrong method is the caller's mistake. Without this it fell through to the
+     * catch-all and came back as a 500, with a stack trace in the error log.
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request) {
+
+        ResponseEntity<ErrorResponse> response = build(
+                ErrorCode.METHOD_NOT_ALLOWED,
+                ErrorCode.METHOD_NOT_ALLOWED.defaultMessage(),
+                request,
+                Map.of()
+        );
+
+        // A 405 must name the methods that would have worked (RFC 9110, section 15.5.6).
+        Set<HttpMethod> supported = ex.getSupportedHttpMethods();
+        if (supported == null || supported.isEmpty()) {
+            return response;
+        }
+        return ResponseEntity
+                .status(response.getStatusCode())
+                .allow(supported.toArray(HttpMethod[]::new))
+                .body(response.getBody());
     }
 
     @ExceptionHandler(AccessDeniedException.class)
