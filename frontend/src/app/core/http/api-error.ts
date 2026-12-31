@@ -71,8 +71,12 @@ function fallbackMessage(status: number): string {
       return 'Not found.';
     case 429:
       return 'Too many requests. Wait a moment and try again.';
+    // A gateway status without the backend's JSON body comes from the proxy in front
+    // of it, which in practice means the backend is still starting after sleeping.
+    case 502:
     case 503:
-      return 'A dependency is unavailable. Try again shortly.';
+    case 504:
+      return 'The server is starting up. Wait a minute and try again.';
     default:
       return 'Something went wrong.';
   }
