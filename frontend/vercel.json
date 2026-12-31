@@ -4,6 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/frontend/browser",
   "rewrites": [
+    { "source": "/users", "destination": "https://iam-api-kz4v.onrender.com/users" },
+    { "source": "/roles", "destination": "https://iam-api-kz4v.onrender.com/roles" },
+    { "source": "/clients", "destination": "https://iam-api-kz4v.onrender.com/clients" },
+    { "source": "/sessions", "destination": "https://iam-api-kz4v.onrender.com/sessions" },
     { "source": "/auth/:path*", "destination": "https://iam-api-kz4v.onrender.com/auth/:path*" },
     { "source": "/oauth2/:path*", "destination": "https://iam-api-kz4v.onrender.com/oauth2/:path*" },
     { "source": "/users/:path*", "destination": "https://iam-api-kz4v.onrender.com/users/:path*" },
